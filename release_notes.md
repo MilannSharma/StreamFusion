@@ -1,3 +1,11 @@
+# StreamFusion v3.3.5
+
+## Your phone in File Explorer
+- New switch in Settings: "Show my phone in Windows File Explorer". It adds a "StreamFusion" drive with a folder for each connected phone (DCIM, Download, Pictures and so on), pinned in Quick access.
+- Open a photo, video or document straight from the phone. StreamFusion saves nothing on the PC (Windows keeps a short temporary copy of a file while it is open).
+- Read-only: nothing can be changed or deleted on the phone from there.
+- Off by default. Needs Windows and a phone connected with adb (cable or Wi-Fi). Windows limits files opened this way to about 50 MB; use the Files page for bigger ones.
+
 # StreamFusion v3.3.4
 
 ## Reports

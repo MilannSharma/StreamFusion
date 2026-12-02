@@ -1,6 +1,6 @@
 {
   "name": "streamfusion",
-  "version": "3.3.4",
+  "version": "3.3.5",
   "description": "StreamFusion - Android mirroring, wireless control and AI-driven app and web testing with detailed reports",
   "author": "Milann Sharma <https://github.com/Milannsharma>",
   "main": "electron/main.cjs",
@@ -51,7 +51,7 @@
   "build": {
     "appId": "com.milannsharma.streamfusion",
     "productName": "StreamFusion",
-    "artifactName": "StreamFusion-v3.3.4-Setup.${ext}",
+    "artifactName": "StreamFusion-v3.3.5-Setup.${ext}",
     "asar": true,
     "publish": [
       {

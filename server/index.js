@@ -18,6 +18,7 @@ import { createAgentRouter } from './agent/router.js';
 import { repairStaleProxies } from './testmode/collectors/index.js';
 import { createWebRouter } from './web/router.js';
 import { createProjectsRouter } from './projects/router.js';
+import { createPhoneDriveRouter } from './phonedrive/router.js';
 import { createMcpActivity } from './mcp/activity.js';
 
 let APP_VERSION = '0.0.0';
@@ -810,6 +811,11 @@ app.post('/api/wifi/enable', handleWifiSwitch);
 
 // Cable-free pairing (QR code / pairing code) for Android 11+ phones
 app.use('/api/wifi', createWifiPairRouter({ runAdb, onConnected: () => { keepPhonesConnected(); } }));
+
+// Phone drive: the phone as a "StreamFusion" drive in File Explorer (read-only WebDAV over adb)
+const phoneDriveRouter = createPhoneDriveRouter({ runAdb, adbExe, scrcpyBin, dataDir, port: parseInt(process.env.SF_PORT || '3001', 10) + 1 });
+app.use('/api/phonedrive', phoneDriveRouter);
+if (!process.env.SF_NO_AUTOSAVE) phoneDriveRouter.init().catch(() => {});
 
 // 6. POST /api/wifi/connect
 app.post('/api/wifi/connect', async (req, res) => {

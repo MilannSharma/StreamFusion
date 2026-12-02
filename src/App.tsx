@@ -585,6 +585,18 @@ export default function App() {
   };
 
   const [autostart, setAutostart] = useState(false);
+  // Phone drive: the phone shown as a "StreamFusion" drive in Windows File Explorer
+  const [phoneDrive, setPhoneDrive] = useState<{ enabled: boolean; drive: string | null; busy: boolean; error: string }>({ enabled: false, drive: null, busy: false, error: '' });
+  useEffect(() => {
+    fetch('/api/phonedrive/status').then(r => r.json()).then(d => setPhoneDrive(p => ({ ...p, enabled: !!d.enabled, drive: d.drive || null }))).catch(() => {});
+  }, []);
+  const togglePhoneDrive = async (on: boolean) => {
+    setPhoneDrive(p => ({ ...p, enabled: on, busy: true, error: '' }));
+    try {
+      const r = await (await fetch('/api/phonedrive/enable', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: on }) })).json();
+      setPhoneDrive({ enabled: on && !!r.success, drive: on ? (r.drive || null) : null, busy: false, error: r.success ? '' : (r.error || 'Could not connect the drive') });
+    } catch (e) { setPhoneDrive(p => ({ ...p, enabled: false, busy: false, error: 'Could not reach the StreamFusion server' })); }
+  };
   useEffect(() => { window.electronAPI?.getAutostart?.().then(v => setAutostart(!!v)).catch(() => {}); }, []);
   // Phone notifications are watched by the server and shown by the desktop shell (main process), so they keep arriving while the window is in the tray.
 
@@ -1837,6 +1849,13 @@ export default function App() {
                     <input type="checkbox" checked={autostart} onChange={async e => { const on = e.target.checked; setAutostart(on); await window.electronAPI?.setAutostart?.(on); }} />
                     Start StreamFusion with Windows (hidden in the tray, so alerts arrive even after a restart)
                   </label>
+
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, cursor: 'pointer' }}>
+                    <input type="checkbox" checked={phoneDrive.enabled} disabled={phoneDrive.busy} onChange={e => togglePhoneDrive(e.target.checked)} />
+                    Show my phone in Windows File Explorer as a "StreamFusion" drive (browse folders, open files straight from the phone, nothing is saved on the PC)
+                    {phoneDrive.busy ? ' - connecting...' : phoneDrive.drive ? ` - connected as ${phoneDrive.drive}:` : ''}
+                  </label>
+                  {phoneDrive.error && <div style={{ fontSize: 12, color: '#f87171', marginLeft: 28 }}>{phoneDrive.error}</div>}
 
                   <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, cursor: 'pointer' }}>
                     <input
